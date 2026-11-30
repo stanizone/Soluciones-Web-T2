@@ -1,0 +1,110 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Gestión</div>
+    <h1>Usuarios</h1>
+    <p>Administrar usuarios.</p>
+  </div>
+  <button type="button" class="btn btn-primary" (click)="nuevo()"><i class="bi bi-person-plus me-1"></i> Nuevo usuario</button>
+</div>
+
+@if (formularioAbierto()) {
+  <div class="card mb-3"><div class="card-body p-4">
+    <div class="d-flex justify-content-between mb-3">
+      <div><div class="card-title">{{ editando() ? 'Editar usuario' : 'Nuevo usuario' }}</div>
+        <div class="small text-secondary">El rol solo lo asigna un administrador.</div></div>
+      <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrar()"></button>
+    </div>
+    <form [formGroup]="form" (ngSubmit)="guardar()" novalidate class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="u-nombre">Nombre completo *</label>
+        <input id="u-nombre" class="form-control" formControlName="nombre" [class.is-invalid]="form.controls.nombre.invalid && form.controls.nombre.touched" />
+        <app-campo-error [control]="form.controls.nombre" etiqueta="El nombre" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="u-correo">Correo electrónico *</label>
+        <input id="u-correo" type="email" class="form-control" formControlName="correo" [class.is-invalid]="form.controls.correo.invalid && form.controls.correo.touched" />
+        <app-campo-error [control]="form.controls.correo" etiqueta="El correo" />
+      </div>
+      @if (!editando()) {
+        <div class="col-md-6">
+          <label class="form-label" for="u-password">Contraseña inicial *</label>
+          <input id="u-password" type="password" class="form-control" formControlName="password" autocomplete="new-password"
+                 [class.is-invalid]="form.controls.password.invalid && form.controls.password.touched" />
+          <div class="form-text">Mínimo 8 caracteres, con letras y números.</div>
+          <app-campo-error [control]="form.controls.password" etiqueta="La contraseña" />
+        </div>
+      }
+      <div class="col-md-6">
+        <label class="form-label" for="u-rol">Rol *</label>
+        <select id="u-rol" class="form-select" formControlName="rol" [class.is-invalid]="form.controls.rol.invalid && form.controls.rol.touched">
+          <option value="" disabled>Selecciona un rol</option>
+          @for (r of roles; track r) { <option [value]="r">{{ r | rol }}</option> }
+        </select>
+        <app-campo-error [control]="form.controls.rol" etiqueta="El rol" />
+      </div>
+      @if (editando()) {
+        <div class="col-md-6 d-flex align-items-end">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="u-activo" formControlName="activo" [attr.disabled]="esYo(editando()!) ? true : null" />
+            <label class="form-check-label" for="u-activo">Cuenta activa</label>
+          </div>
+        </div>
+      }
+      <div class="col-12 d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-light border" (click)="cerrar()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="form.invalid || guardando()">
+          @if (guardando()) { <span class="spinner-border spinner-border-sm me-2"></span> }
+          {{ editando() ? 'Guardar cambios' : 'Crear usuario' }}
+        </button>
+      </div>
+    </form>
+  </div></div>
+}
+
+<div class="card"><div class="card-body">
+  <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+    <div><div class="card-title">Directorio</div><div class="small text-secondary">{{ usuarios().length }} cuentas, {{ activos() }} activas</div></div>
+    <div>
+      <label class="form-label small" for="filtro-rol">Filtrar por rol</label>
+      <select id="filtro-rol" class="form-select form-select-sm" [value]="filtroRol()" (change)="filtroRol.set($any($event.target).value)">
+        <option value="">Todos</option>
+        @for (r of roles; track r) { <option [value]="r">{{ r | rol }}</option> }
+      </select>
+    </div>
+  </div>
+
+  @if (cargando()) {
+    <app-cargando />
+  } @else if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th scope="col">Usuario</th><th scope="col">Rol</th><th scope="col">Registro</th><th scope="col">Estado</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
+        <tbody>
+          @for (u of visibles(); track u.id) {
+            <tr>
+              <td><strong>{{ u.nombre }}</strong><div class="small text-secondary">{{ u.correo }}</div></td>
+              <td>{{ u.rol | rol }}</td>
+              <td class="small">{{ u.creadoEn | date: 'd MMM y' }}</td>
+              <td>
+                @if (u.activo) { <span class="badge estado estado-completada"><i class="bi bi-check-circle me-1"></i>Activo</span> }
+                @else { <span class="badge text-bg-secondary"><i class="bi bi-slash-circle me-1"></i>Inactivo</span> }
+              </td>
+              <td class="text-end text-nowrap">
+                <button type="button" class="btn btn-sm btn-light border me-1" (click)="editar(u)"><i class="bi bi-pencil"></i> Editar</button>
+                @if (esYo(u)) {
+                  <span class="small text-secondary">Tu cuenta</span>
+                } @else {
+                  <button type="button" class="btn btn-sm" [class.btn-outline-danger]="u.activo" [class.btn-outline-primary]="!u.activo" (click)="alternarEstado(u)">
+                    {{ u.activo ? 'Desactivar' : 'Activar' }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div></div>

@@ -1,0 +1,68 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Control central</div>
+    <h1>Asignaciones</h1>
+  </div>
+  <button type="button" class="btn btn-light border" (click)="cargar()"><i class="bi bi-arrow-clockwise me-1"></i> Actualizar lista</button>
+</div>
+
+@if (cargando()) {
+  <app-cargando />
+} @else if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+} @else {
+  @if (recolectores().length === 0) {
+    <div class="alert alert-warning">No hay recolectores activos. Activa o crea uno en <a routerLink="/usuarios" class="alert-link">Usuarios</a>.</div>
+  }
+  <div class="card"><div class="card-body">
+    <div class="d-flex justify-content-between mb-2">
+      <div class="card-title">Solicitudes pendientes</div>
+      <span class="badge estado estado-pendiente">{{ pendientes().length }} pendiente(s)</span>
+    </div>
+    @for (s of pendientes(); track s.codigo) {
+      <form class="row g-2 align-items-start py-3 border-top" [formGroup]="form(s)" (ngSubmit)="pedirConfirmacion(s)" novalidate>
+        <div class="col-lg-5">
+          <div class="fw-bold"><a class="code text-decoration-none" [routerLink]="['/solicitudes', s.codigo]">{{ s.codigo }}</a>    {{ s.material | material }}    {{ s.cantidadKg }} kg</div>
+          <div class="small text-secondary">{{ s.direccion }}</div>
+          <div class="small text-secondary">Solicitada para {{ s.fechaRecojo | date: 'd MMM y' }}    {{ s.solicitante.nombre }}</div>
+        </div>
+        @if (confirmando() === s.codigo) {
+          <div class="col-lg-7">
+            <div class="alert alert-success mb-0 d-flex flex-wrap align-items-center justify-content-between gap-2 py-2" role="alert">
+              <span>¿Asignar a <strong>{{ nombreRecolector(form(s).controls.recolectorId.value) }}</strong> para el
+                <strong>{{ form(s).controls.fechaProgramada.value | date: 'd MMM y' }}</strong>?</span>
+              <span class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-light border" (click)="confirmando.set(null)" [disabled]="guardando()">Cancelar</button>
+                <button type="button" class="btn btn-sm btn-primary" (click)="confirmar(s)" [disabled]="guardando()">
+                  @if (guardando()) { <span class="spinner-border spinner-border-sm me-1"></span> } Confirmar
+                </button>
+              </span>
+            </div>
+          </div>
+        } @else {
+          <div class="col-sm-6 col-lg-3">
+            <label class="form-label small" [for]="'rec-' + s.codigo">Recolector activo *</label>
+            <select class="form-select" [id]="'rec-' + s.codigo" formControlName="recolectorId"
+                    [class.is-invalid]="form(s).controls.recolectorId.invalid && form(s).controls.recolectorId.touched">
+              <option [ngValue]="null" disabled>Selecciona...</option>
+              @for (r of recolectores(); track r.id) { <option [ngValue]="r.id">{{ r.nombre }}</option> }
+            </select>
+            <app-campo-error [control]="form(s).controls.recolectorId" etiqueta="El recolector" />
+          </div>
+          <div class="col-sm-6 col-lg-2">
+            <label class="form-label small" [for]="'fec-' + s.codigo">Fecha programada *</label>
+            <input type="date" class="form-control" [id]="'fec-' + s.codigo" formControlName="fechaProgramada" [min]="hoy"
+                   [class.is-invalid]="form(s).controls.fechaProgramada.invalid && form(s).controls.fechaProgramada.touched" />
+            <app-campo-error [control]="form(s).controls.fechaProgramada" etiqueta="La fecha" />
+          </div>
+          <div class="col-lg-2 d-grid">
+            <label class="form-label small d-none d-lg-block">&nbsp;</label>
+            <button type="submit" class="btn btn-primary" [disabled]="recolectores().length === 0"><i class="bi bi-person-check me-1"></i> Asignar</button>
+          </div>
+        }
+      </form>
+    } @empty {
+      <div class="empty-state"><i class="bi bi-check2-all"></i>Todo está asignado. Buen trabajo.</div>
+    }
+  </div></div>
+}

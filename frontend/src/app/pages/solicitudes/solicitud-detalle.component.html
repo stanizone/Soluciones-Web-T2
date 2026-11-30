@@ -1,0 +1,68 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Seguimiento</div>
+    <h1>Solicitud {{ codigo() }}</h1>
+  </div>
+  <button type="button" class="btn btn-light border" (click)="volver()"><i class="bi bi-arrow-left me-1"></i> Volver</button>
+</div>
+
+@if (cargando()) {
+  <app-cargando />
+} @else if (error()) {
+  <div class="alert alert-danger">{{ error() }} <a routerLink="/dashboard" class="alert-link ms-2">Ir al resumen</a></div>
+} @else if (solicitud(); as s) {
+  <div class="card mb-3"><div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
+      <div><div class="card-title">Línea de seguimiento</div><div class="small text-secondary">Última actualización: {{ s.actualizadoEn | date: 'd MMM y, HH:mm' }}</div></div>
+      <app-estado-badge [estado]="s.estado" />
+    </div>
+    <div class="seguimiento" aria-label="Progreso de la solicitud">
+      @for (e of estados; track e; let i = $index) {
+        <div class="paso" [class.hecho]="i < indiceActual()" [class.actual]="i === indiceActual()" [attr.aria-current]="i === indiceActual() ? 'step' : null">
+          <div class="punto">@if (i < indiceActual()) { <i class="bi bi-check-lg"></i> } @else { {{ i + 1 }} }</div>
+          {{ e | estado }}
+        </div>
+      }
+    </div>
+  </div></div>
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="card h-100"><div class="card-body">
+        <div class="card-title mb-3">Datos del servicio</div>
+        <dl class="row mb-0 small">
+          <dt class="col-sm-5 text-secondary fw-semibold">Material</dt><dd class="col-sm-7">{{ s.material | material }} · {{ s.cantidadKg }} kg aprox.</dd>
+          <dt class="col-sm-5 text-secondary fw-semibold">Dirección</dt><dd class="col-sm-7">{{ s.direccion }}</dd>
+          <dt class="col-sm-5 text-secondary fw-semibold">Fecha solicitada</dt><dd class="col-sm-7">{{ s.fechaRecojo | date: 'd MMM y' }}</dd>
+          <dt class="col-sm-5 text-secondary fw-semibold">Fecha programada</dt><dd class="col-sm-7">{{ s.fechaProgramada ? (s.fechaProgramada | date: 'd MMM y') : 'Por definir' }}</dd>
+          <dt class="col-sm-5 text-secondary fw-semibold">Recolector asignado</dt><dd class="col-sm-7">{{ s.recolector?.nombre ?? 'Por asignar' }}</dd>
+          <dt class="col-sm-5 text-secondary fw-semibold">Solicitante</dt><dd class="col-sm-7">{{ s.solicitante.nombre }}</dd>
+          @if (s.cantidadRecogidaKg !== undefined && s.cantidadRecogidaKg !== null) {
+            <dt class="col-sm-5 text-secondary fw-semibold">Cantidad recogida</dt><dd class="col-sm-7 fw-bold text-success">{{ s.cantidadRecogidaKg | number: '1.0-2' }} kg</dd>
+          }
+          <dt class="col-sm-5 text-secondary fw-semibold">Observaciones</dt><dd class="col-sm-7">{{ s.observaciones || 'Sin observaciones.' }}</dd>
+          @if (s.observacionesServicio) {
+            <dt class="col-sm-5 text-secondary fw-semibold">Nota del recolector</dt><dd class="col-sm-7">{{ s.observacionesServicio }}</dd>
+          }
+        </dl>
+      </div></div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card h-100"><div class="card-body">
+        <div class="card-title mb-2">Historial de cambios</div>
+        <ul class="historial">
+          @for (h of s.historial ?? []; track $index) {
+            <li>
+              <app-estado-badge [estado]="h.estadoNuevo" />
+              <div class="small">
+                <strong>{{ h.estadoAnterior ? (h.estadoAnterior | estado) + ' → ' + (h.estadoNuevo | estado) : 'Registro de la solicitud' }}</strong>
+                <div class="text-secondary">{{ h.usuario }} ({{ h.rol | rol }}) · {{ h.fecha | date: 'd MMM, HH:mm' }}</div>
+                @if (h.comentario) { <div>{{ h.comentario }}</div> }
+              </div>
+            </li>
+          }
+        </ul>
+      </div></div>
+    </div>
+  </div>
+}

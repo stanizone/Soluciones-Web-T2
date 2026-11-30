@@ -1,0 +1,81 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">{{ esAdmin ? 'Supervisión de servicios' : 'Seguimiento' }}</div>
+    <h1>{{ esCiudadano ? 'Mis solicitudes' : 'Solicitudes' }}</h1>
+    <p>Consulta el estado y el detalle de cada servicio de recolección.</p>
+  </div>
+  @if (esCiudadano) {
+    <a routerLink="/solicitudes/nueva" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Nueva solicitud</a>
+  }
+</div>
+
+<div class="card"><div class="card-body">
+  <form [formGroup]="filtros" class="row g-2 align-items-end mb-3" role="search" (ngSubmit)="$event.preventDefault()">
+    <div class="col-12 col-md">
+      <label class="form-label small" for="buscar">Buscar</label>
+      <div class="input-group">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input id="buscar" class="form-control" formControlName="buscar" placeholder="Código, material o dirección" />
+      </div>
+    </div>
+    <div class="col-6 col-md-auto">
+      <label class="form-label small" for="estado">Estado</label>
+      <select id="estado" class="form-select" formControlName="estado">
+        <option value="">Todos</option>
+        @for (e of estados; track e) { <option [value]="e">{{ e | estado }}</option> }
+      </select>
+    </div>
+    @if (esAdmin) {
+      <div class="col-6 col-md-auto">
+        <label class="form-label small" for="material">Material</label>
+        <select id="material" class="form-select" formControlName="material">
+          <option value="">Todos</option>
+          @for (m of materiales; track m) { <option [value]="m">{{ m | material }}</option> }
+        </select>
+      </div>
+      <div class="col-6 col-md-auto">
+        <label class="form-label small" for="desde">Desde</label>
+        <input id="desde" type="date" class="form-control" formControlName="fechaDesde" />
+      </div>
+      <div class="col-6 col-md-auto">
+        <label class="form-label small" for="hasta">Hasta</label>
+        <input id="hasta" type="date" class="form-control" formControlName="fechaHasta" />
+      </div>
+    }
+    <div class="col-12 col-md-auto">
+      <button type="button" class="btn btn-light border w-100" (click)="limpiar()"><i class="bi bi-x-lg me-1"></i>Limpiar</button>
+    </div>
+  </form>
+
+  @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+
+  @if (cargando()) {
+    <app-cargando />
+  } @else if (solicitudes().length === 0) {
+    <div class="empty-state"><i class="bi bi-search"></i>No encontramos solicitudes con esos filtros.</div>
+  } @else {
+    <div class="small text-secondary mb-2">{{ solicitudes().length }} solicitud(es)</div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr>
+          <th scope="col">Solicitud</th><th scope="col">Material</th><th scope="col">Recojo</th>
+          @if (esAdmin) { <th scope="col">Solicitante</th> }
+          <th scope="col">Recolector</th><th scope="col">Estado</th><th scope="col"><span class="visually-hidden">Acciones</span></th>
+        </tr></thead>
+        <tbody>
+          @for (s of solicitudes(); track s.codigo) {
+            <tr>
+              <td><span class="code">{{ s.codigo }}</span><div class="small text-secondary">{{ s.creadoEn | date: 'd MMM, HH:mm' }}</div></td>
+              <td><strong>{{ s.material | material }}</strong><div class="small text-secondary">{{ s.cantidadKg }} kg aprox.</div></td>
+              <td>{{ (s.fechaProgramada ?? s.fechaRecojo) | date: 'd MMM y' }}<div class="small text-secondary">{{ s.direccion }}</div></td>
+              @if (esAdmin) { <td>{{ s.solicitante.nombre }}</td> }
+              <td>{{ s.recolector?.nombre ?? 'Por asignar' }}</td>
+              <td><app-estado-badge [estado]="s.estado" /></td>
+              <td class="text-end"><a class="btn btn-sm btn-outline-primary" [routerLink]="['/solicitudes', s.codigo]">Ver detalle</a></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div></div>

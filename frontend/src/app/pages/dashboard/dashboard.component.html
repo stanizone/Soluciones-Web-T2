@@ -1,0 +1,99 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">{{ hoy | date: 'EEEE d \'de\' MMMM' }}</div>
+    <h1>Resumen</h1>
+  </div>
+  @if (rol() === 'CIUDADANO') {
+    <a routerLink="/solicitudes/nueva" class="btn btn-primary">Nueva solicitud</a>
+  }
+</div>
+
+@if (cargando()) {
+  <app-cargando texto="Cargando el resumen..." />
+} @else if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+} @else {
+  <div class="card hero mb-4"><div class="card-body p-4">
+    @switch (rol()) 
+    {
+      @case ('CIUDADANO') {
+        <h2 class="mt-3">Hola, {{ primerNombre() }}</h2>
+        <p class="mb-3">@if (abiertas().length) { Tienes {{ abiertas().length }} solicitud(es) en seguimiento. } @else { No tienes solicitudes abiertas. } Programa un nuevo recojo cuando lo necesites.</p>
+        <a routerLink="/solicitudes/nueva" class="btn btn-lime">Solicitar un recojo</a>
+      }
+      @case ('RECOLECTOR') {
+        <h2 class="mt-2">Hola, {{ primerNombre() }}</h2>
+        <h3 class="mt-3">Tienes {{ abiertas().length }} servicio(s) por atender.</h3>
+        <p class="mb-3">Revisa la dirección de cada servicio y actualiza su estado al avanzar en tu ruta.</p>
+        <a routerLink="/recojos" class="btn btn-lime">Ver mis recojos</a>
+      }
+      @default {
+        <div class="eyebrow">Resumenes de la operación</div>
+        <h2 class="mt-2">{{ resumen()?.pendientes ? resumen()?.pendientes + ' solicitud(es) esperan asignación.' : 'Todo está asignado.' }}</h2>
+        <p class="mb-3">Hay {{ resumen()?.recolectoresActivos ?? 0 }} recolectores activos para atender los servicios.</p>
+        <a routerLink="/asignaciones" class="btn btn-lime">Gestionar asignaciones</a>
+      }
+    } 
+  </div></div>
+  }
+  <div class="row g-3 mb-4">
+    @for (i of indicadores(); track i.etiqueta) {
+      <div class="col-6 col-xl-3">
+        <div class="card stat-card h-100"><div class="card-body d-flex justify-content-between">
+          <div>
+            <div class="stat-label">{{ i.etiqueta }}</div>
+            <div class="stat-value mt-2">{{ i.valor }}</div>
+            <div class="stat-trend">{{ i.detalle }}</div>
+          </div>
+        </div> 
+      </div>
+  </div>
+}
+
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="card h-100"><div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div><div class="card-title">Actividad reciente</div><div class="small text-secondary">Últimas solicitudes actualizadas.</div></div>
+          <a class="small fw-semibold" [routerLink]="rol() === 'RECOLECTOR' ? '/recojos' : '/solicitudes'">Ver todo →</a>
+        </div>
+        @if (recientes().length) {
+          <ul class="list-group list-group-flush">
+            @for (s of recientes(); track s.codigo) {
+              <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                <a class="text-decoration-none text-reset" [routerLink]="['/solicitudes', s.codigo]">
+                  <span class="code">{{ s.codigo }}</span>   {{ s.material | material }}
+                  <div class="small text-secondary">{{ s.direccion }}   {{ s.actualizadoEn | date: 'd MMM, HH:mm' }}</div>
+                </a>
+                <app-estado-badge [estado]="s.estado" />
+              </li>
+            }
+          </ul>
+        } @else {
+          <div class="empty-state">Aún no hay actividad.</div>
+        }
+      </div></div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card h-100"><div class="card-body">
+        <div class="card-title">Materiales recuperados</div>
+        @if (kgRecogidos() > 0) {
+          @for (m of kgPorMaterial(); track m.material) {
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small fw-semibold mb-1">
+                <span>{{ m.material | material }}</span>
+                <span>{{ m.kg | number: '1.0-1' }} kg   {{ m.pct }}%</span>
+              </div>
+              <div class="progress" role="progressbar" [attr.aria-valuenow]="m.pct" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="(m.material | material) + ' ' + m.pct + '%'">
+                <div class="progress-bar bg-success" [style.width.%]="m.pct"></div>
+              </div>
+            </div>
+          }
+        } @else {
+          <div class="empty-state">Todavía no hay servicios completados.</div>
+        }
+      </div></div>
+    </div>
+  </div>
+

@@ -1,0 +1,14 @@
+:host { display: block; }
+.auth { min-height: 100vh; display: grid; grid-template-columns: minmax(320px, .95fr) minmax(380px, 1.05fr); background: var(--eco-900); }
+.auth-art { padding: 48px clamp(28px, 6vw, 80px); color: #f6fff3; display: flex; flex-direction: column; justify-content: space-between; background: radial-gradient(circle at 20% 20%, #2d795f 0, transparent 32%), linear-gradient(145deg, #123c32, #0b2a24); }
+.auth-art .brand { font-weight: 800; font-size: 26px; display: flex; align-items: center; gap: 10px; }
+.auth-art .brand i { background: var(--eco-lime); color: var(--eco-950); border-radius: 11px 11px 11px 4px; width: 38px; height: 38px; display: grid; place-items: center; font-size: 18px; }
+.auth-art h1 { font-family: Georgia, serif; font-weight: 500; font-size: clamp(2.4rem, 4.5vw, 4rem); line-height: 1; letter-spacing: -.05em; margin: 1rem 0; }
+.auth-art p { color: rgba(246, 255, 243, .72); max-width: 420px; }
+.auth-panel { display: grid; place-items: center; padding: 24px; background: var(--eco-paper); }
+.auth-card { width: min(460px, 100%); padding: clamp(24px, 5vw, 44px); }
+.auth-card h2 { font-family: Georgia, serif; font-weight: 500; letter-spacing: -.04em; }
+@media (max-width: 767.98px) {
+  .auth { grid-template-columns: 1fr; }
+  .auth-art { min-height: 260px; padding: 28px; }
+}

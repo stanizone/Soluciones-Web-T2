@@ -1,0 +1,74 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Ruta activa</div>
+    <h1>Mis recojos</h1>
+  </div>
+  <button type="button" class="btn btn-light border" (click)="cargar()">Actualizar</button>
+</div>
+
+@if (cargando()) {
+  <app-cargando texto="Cargando servicios asignados..." />
+} @else if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+} @else {
+  <div class="card mb-3"><div class="card-body">
+    <div class="d-flex justify-content-between mb-3">
+      <div class="card-title">Servicios por atender</div>
+      <span class="badge text-bg-light border">{{ abiertas().length }} abierto(s)</span>
+    </div>
+    @for (s of abiertas(); track s.codigo) {
+      <form class="row g-3 py-3 border-top" [formGroup]="form(s)" (ngSubmit)="guardar(s)" novalidate>
+        <div class="col-lg-5">
+          <div class="fw-bold"><a class="code text-decoration-none" [routerLink]="['/solicitudes', s.codigo]">{{ s.codigo }}</a> · {{ s.material | material }} · {{ s.cantidadKg }} kg aprox.</div>
+          <div class="small text-secondary mt-1">{{ s.direccion }}</div>
+          <div class="small text-secondary">Programado: {{ s.fechaProgramada | date: 'EEEE d MMM' }}</div>
+          @if (s.observaciones) { <div class="small fst-italic mt-1">“{{ s.observaciones }}”</div> }
+          <div class="mt-2"><app-estado-badge [estado]="s.estado" /></div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label class="form-label small" [for]="'estado-' + s.codigo">Estado del servicio *</label>
+          <select class="form-select" [id]="'estado-' + s.codigo" formControlName="estado">
+            <option [value]="s.estado">{{ s.estado | estado }} (actual)</option>
+            @if (siguiente[s.estado]; as sig) { <option [value]="sig">{{ sig | estado }}</option> }
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+          <label class="form-label small" [for]="'kg-' + s.codigo">Cantidad recogida (kg)</label>
+          <input class="form-control" type="number" min="0" step="0.1" inputmode="decimal" [id]="'kg-' + s.codigo"
+                 formControlName="cantidadRecogidaKg" [placeholder]="'Ej. ' + s.cantidadKg"
+                 [class.is-invalid]="form(s).controls.cantidadRecogidaKg.invalid && form(s).controls.cantidadRecogidaKg.touched" />
+          <div class="form-text">Obligatoria al completar. No puede ser negativa.</div>
+          <app-campo-error [control]="form(s).controls.cantidadRecogidaKg" etiqueta="La cantidad recogida" />
+        </div>
+        <div class="col-lg-9 offset-lg-5 col-xl-7">
+          <label class="form-label small" [for]="'obs-' + s.codigo">Observaciones</label>
+          <input class="form-control" [id]="'obs-' + s.codigo" formControlName="observaciones" placeholder="Ej. Material en buen estado" />
+        </div>
+        <div class="col-12 col-xl-auto d-flex align-items-end justify-content-end ms-auto">
+          <button type="submit" class="btn btn-primary" [disabled]="guardando() === s.codigo">
+            @if (guardando() === s.codigo) { <span class="spinner-border spinner-border-sm me-2"></span> }
+             Guardar estado
+          </button>
+        </div>
+      </form>
+    } @empty {
+      <div class="empty-state">No tienes servicios pendientes.</div>
+    }
+  </div></div>
+
+  <div class="card"><div class="card-body">
+    <div class="card-title mb-3">Completados</div>
+    @if (completadas().length) {
+      <ul class="list-group list-group-flush">
+        @for (s of completadas(); track s.codigo) {
+          <li class="list-group-item px-0 d-flex justify-content-between">
+            <span><span class="code">{{ s.codigo }}</span> · {{ s.material | material }}<div class="small text-secondary">{{ s.direccion }}</div></span>
+            <strong class="text-success">{{ s.cantidadRecogidaKg | number: '1.0-2' }} kg</strong>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="text-secondary small">Aún no completas servicios.</div>
+    }
+  </div></div>
+}

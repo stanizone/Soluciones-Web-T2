@@ -1,0 +1,57 @@
+<main class="auth">
+  <section class="auth-art">
+    <div class="brand"><i class="bi bi-recycle"></i> ecogo</div>
+    <div>
+      <div class="eyebrow" style="color: var(--eco-mint)">Nueva cuenta</div>
+      <h1>Únete y recicla sin complicaciones.</h1>
+      <p>Con tu cuenta de ciudadano podrás solicitar recojos y seguir cada servicio.</p>
+    </div>
+    <div class="eyebrow" style="color: var(--eco-mint)">EcoGo</div>
+  </section>
+
+  <section class="auth-panel">
+    <div class="card auth-card">
+      <div class="eyebrow">Registro</div>
+      <h2 class="mt-2 mb-4">Crea tu cuenta</h2>
+
+      @if (error()) { <div class="alert alert-danger py-2 small" role="alert">{{ error() }}</div> }
+
+      <form [formGroup]="form" (ngSubmit)="registrar()" novalidate>
+        <div class="mb-3">
+          <label class="form-label" for="nombre">Nombre completo *</label>
+          <input id="nombre" class="form-control" formControlName="nombre" autocomplete="name"
+                 [class.is-invalid]="form.controls.nombre.invalid && form.controls.nombre.touched" />
+          <app-campo-error [control]="form.controls.nombre" etiqueta="El nombre" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="correo">Correo electrónico *</label>
+          <input id="correo" type="email" class="form-control" formControlName="correo" autocomplete="email"
+                 [class.is-invalid]="form.controls.correo.invalid && form.controls.correo.touched" />
+          <app-campo-error [control]="form.controls.correo" etiqueta="El correo" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="password">Contraseña *</label>
+          <input id="password" type="password" class="form-control" formControlName="password" autocomplete="new-password"
+                 aria-describedby="ayuda-password"
+                 [class.is-invalid]="form.controls.password.invalid && form.controls.password.touched" />
+          <div id="ayuda-password" class="form-text">Mínimo 8 caracteres, con letras y números.</div>
+          <app-campo-error [control]="form.controls.password" etiqueta="La contraseña" />
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="confirmar">Confirmar contraseña *</label>
+          <input id="confirmar" type="password" class="form-control" formControlName="confirmar" autocomplete="new-password"
+                 [class.is-invalid]="(form.controls.confirmar.touched) && (form.controls.confirmar.invalid || form.hasError('noCoinciden'))" />
+          <app-campo-error [control]="form.controls.confirmar" etiqueta="La confirmación" />
+          @if (form.hasError('noCoinciden') && form.controls.confirmar.touched) {
+            <div class="invalid-feedback d-block">Las contraseñas no coinciden.</div>
+          }
+        </div>
+        <button type="submit" class="btn btn-primary w-100 py-2" [disabled]="form.invalid || enviando()">
+          @if (enviando()) { <span class="spinner-border spinner-border-sm me-2"></span> }
+          Crear cuenta
+        </button>
+      </form>
+      <p class="text-center small mt-3 mb-0">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
+    </div>
+  </section>
+</main>

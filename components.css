@@ -1,0 +1,73 @@
+/* ==========================================================================
+   EcoGo — estilos de formularios, validación e historial
+   Complementa styles.css (criterios UI/UX: retroalimentación inmediata,
+   errores junto al campo, estados con color + texto, diseño responsivo).
+   ========================================================================== */
+
+.optional { color: var(--muted); font-weight: 500; }
+.field-hint { color: var(--muted); font-size: 11px; }
+.field-error { color: #b3473b; font-size: 11px; font-weight: 700; min-height: 0; }
+.field-error:empty { display: none; }
+.field.has-error input, .field.has-error select, .field.has-error textarea,
+.inline-field.has-error input, .inline-field.has-error select { border-color: var(--danger); background: #fff8f7; }
+.field.has-error label { color: #b3473b; }
+button:disabled, .primary-btn:disabled, .secondary-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.form-alert { background: #fbe9e7; color: #8f3a31; border: 1px solid #f3cbc5; border-radius: 12px; padding: 11px 14px; font-size: 12px; font-weight: 700; margin: -14px 0 18px; }
+.login-help .text-link { font-size: 12px; }
+
+.confirm-banner { display: flex; gap: 13px; align-items: center; padding: 14px 16px; background: #e5f6eb; border: 1px solid #c4e7d1; border-radius: 14px; color: var(--forest-800); margin-bottom: 18px; font-size: 12px; }
+.confirm-banner strong { font-size: 13px; display: block; margin-bottom: 3px; }
+.confirm-icon { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--forest-700); color: #fff; font-weight: 900; flex: 0 0 auto; }
+
+.steps-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.steps-list li { display: flex; gap: 12px; align-items: center; }
+.steps-list .timeline-dot { margin: 0; flex: 0 0 auto; }
+.steps-list strong { display: block; font-size: 12px; }
+.steps-list span { color: var(--muted); font-size: 11px; }
+.tip-card { background: #eff8e9; border-color: #d8ebc7; }
+.tip-title { font-family: Georgia, serif; font-size: 20px; line-height: 1.1; margin: 9px 0; color: var(--forest-800); }
+.tip-text { color: var(--forest-700); font-size: 12px; line-height: 1.5; }
+
+.search-group.wrap { flex-wrap: wrap; }
+.date-filter { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); font-weight: 750; }
+.date-filter input { min-height: 43px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; color: var(--ink); background: var(--surface); font-size: 12px; }
+.result-count { color: var(--muted); font-size: 11px; }
+.data-table tr.row-selected { background: #f4faef; }
+
+.note-box { background: var(--surface-soft); border-radius: 15px; padding: 16px; }
+.note-box p { font-size: 12px; line-height: 1.55; margin: 8px 0 0; color: var(--ink); }
+.history { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 18px; }
+.history ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; }
+.history li { display: flex; gap: 12px; align-items: flex-start; }
+.history li .status { min-width: 92px; justify-content: center; }
+.history li strong { display: block; font-size: 12px; }
+.history li span:not(.status) { color: var(--muted); font-size: 11px; }
+
+.service-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.service-card:last-child { border-bottom: 0; padding-bottom: 0; }
+.service-card:first-of-type { padding-top: 0; }
+.service-info h4 { margin: 0 0 6px; font-size: 13px; }
+.service-info p { color: var(--muted); margin: 0 0 10px; font-size: 11px; line-height: 1.55; }
+.service-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.service-fields .span-2 { grid-column: span 2; }
+.service-fields .field input, .service-fields .field select { min-height: 40px; }
+
+.inline-field { display: grid; gap: 4px; }
+.mini-card { border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.mini-card strong { font-size: 12px; }
+.muted-small { color: var(--muted); font-size: 10px; margin-top: 3px; }
+
+.toast-error { background: #6e2a23; }
+.toast-error .toast-icon { color: #ffd2cb; }
+.toast-warning .toast-icon { color: var(--warning); }
+
+@media (max-width: 780px) {
+  .service-card { grid-template-columns: 1fr; }
+  .date-filter { width: 100%; }
+  .date-filter input { flex: 1; }
+}
+@media (max-width: 470px) {
+  .service-fields { grid-template-columns: 1fr; }
+  .service-fields .span-2 { grid-column: span 1; }
+}

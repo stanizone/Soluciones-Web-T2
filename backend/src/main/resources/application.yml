@@ -1,0 +1,100 @@
+spring:
+  application:
+    name: ecogo-backend
+  profiles:
+    default: dev
+    group:
+      prod: mysql
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: never
+
+ecogo:
+  jwt:
+    # Clave HMAC en Base64 (mínimo 256 bits). En producción se define con la variable ECOGO_JWT_SECRET.
+    secret: ${ECOGO_JWT_SECRET:a+Tu1lYDW5PLgUeUd4SD93mzgr6m4/86Enyzu9Dz4DXMa0jM5jx9grr00ZTo2lmh}
+    expiracion-minutos: ${ECOGO_JWT_MINUTOS:120}
+  cors:
+    # Angular (ng serve) y Live Server de VS Code para el prototipo.
+    allowed-origins: ${ECOGO_CORS_ORIGINS:http://localhost:4200,http://localhost:5500,http://127.0.0.1:5500}
+  seed:
+    enabled: ${ECOGO_SEED:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    com.ecogo: INFO
+    org.hibernate.SQL: WARN
+
+---
+# Desarrollo y pruebas: H2 en memoria compatible con MySQL.
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:h2:mem:ecogo;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+---
+# Base de datos del proyecto: MySQL 8 (ver database/ecogo_mysql.sql).
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:ecogo}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima&characterEncoding=UTF-8
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USER:ecogo}
+    password: ${DB_PASSWORD:ecogo2026}
+  jpa:
+    hibernate:
+      ddl-auto: ${DDL_AUTO:update}
+  h2:
+    console:
+      enabled: false
+
+---
+# Producción: HTTPS obligatorio entre frontend y backend (RNF-06).
+spring:
+  config:
+    activate:
+      on-profile: prod
+server:
+  port: ${PORT:8443}
+  ssl:
+    enabled: true
+    key-store: ${SSL_KEYSTORE:classpath:ecogo.p12}
+    key-store-password: ${SSL_KEYSTORE_PASSWORD}
+    key-store-type: PKCS12
+ecogo:
+  seed:
+    enabled: ${ECOGO_SEED:false}

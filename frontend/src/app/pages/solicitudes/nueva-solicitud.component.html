@@ -1,0 +1,80 @@
+<div class="page-header">
+  <div>
+    <h1>Nueva solicitud</h1>
+    <p>Los campos con * son obligatorios.</p>
+  </div>
+</div>
+
+@if (creada(); as c) {
+  <div class="alert alert-success d-flex align-items-center gap-3" role="status">
+    <i class="bi bi-check-circle-fill fs-3"></i>
+    <div>
+      <strong>Solicitud registrada. Código: {{ c.codigo }}</strong>
+      <div class="small">Estado: Pendiente. Guarda el código para consultar el avance.
+        <a [routerLink]="['/solicitudes', c.codigo]" class="alert-link">Ver seguimiento →</a></div>
+    </div>
+  </div>
+}
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card"><div class="card-body p-4">
+      @if (error()) { <div class="alert alert-danger py-2">{{ error() }}</div> }
+      <form [formGroup]="form" (ngSubmit)="enviar()" novalidate class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="material">Tipo de material *</label>
+          <select id="material" class="form-select" formControlName="material"
+                  [class.is-invalid]="form.controls.material.invalid && form.controls.material.touched">
+            <option [ngValue]="null" disabled>Selecciona un material</option>
+            @for (m of materiales; track m) { <option [ngValue]="m">{{ m | material }}</option> }
+          </select>
+          <app-campo-error [control]="form.controls.material" etiqueta="El material" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="cantidad">Cantidad aproximada (kg) *</label>
+          <input id="cantidad" type="number" min="0.1" step="0.1" inputmode="decimal" class="form-control" formControlName="cantidadKg"
+                 placeholder="Ej. 10" [class.is-invalid]="form.controls.cantidadKg.invalid && form.controls.cantidadKg.touched" />
+          <app-campo-error [control]="form.controls.cantidadKg" etiqueta="La cantidad" />
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="direccion">Dirección de recojo *</label>
+          <input id="direccion" class="form-control" formControlName="direccion" placeholder="Av. Las Flores 430, Miraflores"
+                 aria-describedby="ayuda-direccion" [class.is-invalid]="form.controls.direccion.invalid && form.controls.direccion.touched" />
+          <div id="ayuda-direccion" class="form-text">Calle, número y distrito.</div>
+          <app-campo-error [control]="form.controls.direccion" etiqueta="La dirección" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="fecha">Fecha de recojo *</label>
+          <input id="fecha" type="date" class="form-control" formControlName="fechaRecojo" [min]="hoy"
+                 [class.is-invalid]="form.controls.fechaRecojo.invalid && form.controls.fechaRecojo.touched" />
+          <app-campo-error [control]="form.controls.fechaRecojo" etiqueta="La fecha" />
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="observaciones">Observaciones <span class="text-secondary fw-normal">(opcional)</span></label>
+          <textarea id="observaciones" rows="3" class="form-control" formControlName="observaciones"
+                    placeholder="Ej. El material está en la cochera, junto al portón..."
+                    [class.is-invalid]="form.controls.observaciones.invalid && form.controls.observaciones.touched"></textarea>
+          <app-campo-error [control]="form.controls.observaciones" etiqueta="Las observaciones" />
+        </div>
+        <div class="col-12 d-flex justify-content-end gap-2">
+          <a routerLink="/dashboard" class="btn btn-light border">Cancelar</a>
+          <button type="submit" class="btn btn-primary" [disabled]="form.invalid || enviando()">
+            @if (enviando()) { <span class="spinner-border spinner-border-sm me-2"></span> }
+            Enviar solicitud <i class="bi bi-send ms-1"></i>
+          </button>
+        </div>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card"><div class="card-body">
+      <div class="card-title mb-3">¿Cómo funciona la solicitud?</div>
+      <ol class="list-unstyled mb-0 d-grid gap-3 small">
+        <li><strong>1. Pendiente</strong><div class="text-secondary">Recibes un código de confirmación.</div></li>
+        <li><strong>2. Asignada</strong><div class="text-secondary">El coordinador asigna un recolector y una fecha.</div></li>
+        <li><strong>3. En camino</strong><div class="text-secondary">El recolector inicia su ruta.</div></li>
+        <li><strong>4. Completada</strong><div class="text-secondary">Se registra la cantidad real recogida.</div></li>
+      </ol>
+    </div></div>
+  </div>
+</div>

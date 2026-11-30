@@ -1,0 +1,64 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Gestión</div>
+    <h1>Reportes</h1>
+  </div>
+  <div class="d-flex gap-2">
+    <button type="button" class="btn btn-light border" (click)="cargar()"><i class="bi bi-arrow-clockwise me-1"></i> Actualizar</button>
+    <button type="button" class="btn btn-outline-primary" (click)="imprimir()"><i class="bi bi-printer me-1"></i> Imprimir</button>
+  </div>
+</div>
+
+@if (cargando()) {
+  <app-cargando />
+} @else if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+} @else if (resumen(); as r) {
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><div class="card stat-card h-100"><div class="card-body">
+      <div class="stat-label">Total recuperado</div><div class="stat-value mt-2">{{ r.kgRecogidos | number: '1.0-1' }} kg</div>
+    </div></div></div>
+    <div class="col-6 col-xl-3"><div class="card stat-card h-100"><div class="card-body">
+      <div class="stat-label">Servicios completados</div><div class="stat-value mt-2">{{ r.completadas }} de {{ r.solicitudesTotales }}</div>
+    </div></div></div>
+    <div class="col-6 col-xl-3"><div class="card stat-card h-100"><div class="card-body">
+      <div class="stat-label">Promedio por servicio</div><div class="stat-value mt-2">{{ promedio() | number: '1.0-1' }} kg</div>
+    </div></div></div>
+    <div class="col-6 col-xl-3"><div class="card stat-card h-100"><div class="card-body">
+      <div class="stat-label">Tasa de cumplimiento</div><div class="stat-value mt-2">{{ r.tasaCumplimiento }}%</div><div class="stat-trend">{{ r.recolectoresActivos }} recolectores activos</div>
+    </div></div></div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="card h-100"><div class="card-body">
+        <div class="card-title">Kg recuperados por material</div>
+        @for (m of porMaterial(); track m.material) {
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small fw-semibold mb-1">
+              <span><i class="bi {{ iconos[m.material] }} me-1"></i>{{ m.material | material }} <span class="text-secondary fw-normal">· {{ m.solicitudes }} solicitud(es)</span></span>
+              <span>{{ m.kg | number: '1.0-1' }} kg</span>
+            </div>
+            <div class="progress" style="height: 12px" role="progressbar" [attr.aria-valuenow]="m.kg" aria-valuemin="0" [attr.aria-label]="(m.material | material) + ': ' + m.kg + ' kg'">
+              <div class="progress-bar bg-success" [style.width.%]="m.pct"></div>
+            </div>
+          </div>
+        }
+      </div></div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card h-100"><div class="card-body">
+        <div class="card-title mb-3">Solicitudes por estado</div>
+        <table class="table table-sm mb-0">
+          <thead><tr><th scope="col">Estado</th><th scope="col" class="text-end">Total</th><th scope="col" class="text-end">%</th></tr></thead>
+          <tbody>
+            @for (e of porEstado(); track e.estado) {
+              <tr><td><span class="badge estado estado-{{ e.estado.toLowerCase() }}">{{ e.etiqueta }}</span></td><td class="text-end fw-bold">{{ e.total }}</td><td class="text-end">{{ e.pct }}%</td></tr>
+            }
+            <tr class="table-light"><td class="fw-bold">Total</td><td class="text-end fw-bold">{{ r.solicitudesTotales }}</td><td class="text-end">100%</td></tr>
+          </tbody>
+        </table>
+      </div></div>
+    </div>
+  </div>
+}
